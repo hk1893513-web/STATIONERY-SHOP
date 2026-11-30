@@ -18,10 +18,9 @@
       --danger: #c93b3b;
       --border: #e2dac4;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 86px; }
-    
-    /* Header */
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 120px; }
+
     .topbar {
       background: var(--card); padding: 12px 14px; display: flex; align-items: center;
       justify-content: space-between; border-bottom: 1px solid var(--border);
@@ -35,7 +34,6 @@
       padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text);
     }
 
-    /* Container & Cards */
     .container { padding: 12px; max-width: 600px; margin: auto; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -48,7 +46,6 @@
     }
     .tab.active { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
 
-    /* Inputs & Buttons */
     input, select, textarea {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
       font-size: 14px; background: #fff; margin-top: 4px; margin-bottom: 10px;
@@ -57,15 +54,14 @@
     .btn {
       width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 15px;
       font-weight: 700; cursor: pointer; color: #fff; background: var(--green);
+      touch-action: manipulation;
     }
     .btn-amber { background: var(--amber); }
     .btn-cream { background: var(--cream); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: var(--danger); }
     .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; width: auto; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 
-    /* Item List */
     .item-row {
       display: flex; gap: 10px; align-items: center; padding: 10px; background: var(--card);
       border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px;
@@ -84,33 +80,33 @@
     .badge-red { background: #fde8e8; color: var(--danger); }
     .badge-green { background: #e8f5e1; color: var(--green-dark); }
 
-    /* Bottom Nav */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
       border-top: 1px solid var(--border); display: flex; justify-content: space-around;
-      padding: 6px 0 10px; z-index: 30;
+      align-items: center; padding: 8px 6px 26px; z-index: 999;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.08);
     }
     .nav-item {
-      display: flex; flex-direction: column; align-items: center; font-size: 11px;
-      font-weight: 600; color: var(--muted); cursor: pointer; gap: 3px;
+      appearance: none; -webkit-appearance: none; background: transparent; border: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; gap: 3px;
+      padding: 6px 12px; min-height: 52px; flex: 1; touch-action: manipulation;
     }
     .nav-item.active { color: var(--green-dark); }
     .nav-center {
-      background: var(--green); color: #fff !important; padding: 10px 16px;
-      border-radius: 16px; margin-top: -18px; box-shadow: 0 4px 10px rgba(107,158,75,0.35);
+      background: var(--green); color: #fff !important; padding: 8px 14px;
+      border-radius: 14px; box-shadow: 0 3px 8px rgba(107,158,75,0.35);
     }
 
-    /* Modal */
     .modal {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-      z-index: 50; overflow-y: auto; padding: 16px;
+      z-index: 1200; overflow-y: auto; padding: 16px;
     }
     .modal-box {
       background: var(--card); border-radius: 16px; padding: 16px; max-width: 500px; margin: 20px auto;
     }
     .hidden { display: none !important; }
 
-    /* Print Thermal Receipt Styling */
     @media print {
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
@@ -123,9 +119,8 @@
 </head>
 <body>
 
-  <!-- TOP HEADER -->
   <div class="topbar">
-    <div class="shop-badge" onclick="openTab('settings')">
+    <div class="shop-badge" id="hdrShopBadge">
       <div class="avatar">💄</div>
       <div>
         <div id="hdrShopName">My Cosmetic Shop</div>
@@ -133,20 +128,19 @@
       </div>
     </div>
     <div class="top-actions">
-      <button class="pill-btn" onclick="toggleLang()" id="langBtn">हिंदी</button>
-      <button class="pill-btn" onclick="openTab('orders')" id="hdrOrdersBtn">Orders: 0</button>
-      <button class="pill-btn" onclick="openTab('settings')">⚙️</button>
+      <button type="button" class="pill-btn" id="langBtn">हिंदी</button>
+      <button type="button" class="pill-btn" id="hdrOrdersBtn">Orders: 0</button>
+      <button type="button" class="pill-btn" id="hdrSettingsBtn">⚙️</button>
     </div>
   </div>
 
   <div class="container">
-    <!-- CUSTOMER PUBLIC STORE VIEW (When ?store=1 is in URL) -->
     <div id="customerStoreView" class="hidden">
       <div class="card" style="background:var(--cream); text-align:center;">
         <h2 style="margin:0 0 4px;" id="custShopTitle">My Cosmetic Shop</h2>
-        <div style="font-size:12px; color:var(--muted);" id="custShopSub">Online Rate List & WhatsApp Order</div>
+        <div style="font-size:12px; color:var(--muted);">Online Rate List & WhatsApp Order</div>
       </div>
-      <input type="text" id="custSearch" placeholder="🔍 Search lipstick, cream, serum..." oninput="renderCustomerStore()" />
+      <input type="text" id="custSearch" placeholder="🔍 Search lipstick, cream, serum..." />
       <div id="custCatalogList"></div>
       <div class="card" style="position:sticky; bottom:10px; background:#fff; border:2px solid var(--green);">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -154,37 +148,34 @@
             <div style="font-size:12px; color:var(--muted);">Selected Items: <b id="custCartCount">0</b></div>
             <div style="font-size:18px; font-weight:800;">Total: ₹<span id="custCartTotal">0</span></div>
           </div>
-          <button class="btn btn-sm" style="font-size:14px; padding:10px 14px;" onclick="sendCustomerWhatsAppOrder()">📲 Order on WhatsApp</button>
+          <button type="button" class="btn btn-sm" style="font-size:14px; padding:10px 14px;" id="custWaOrderBtn">📲 Order on WhatsApp</button>
         </div>
       </div>
     </div>
 
-    <!-- ADMIN APP VIEWS -->
     <div id="adminAppView">
-      <!-- 1. MY SHOP (INVENTORY) -->
       <div id="view-shop">
         <div class="tabs">
-          <div class="tab active" id="subTabAll" onclick="setShopFilter('all')">All Items (<span id="countAll">0</span>)</div>
-          <div class="tab" id="subTabAlert" onclick="setShopFilter('alert')">⚠️ Low / Expiry (<span id="countAlert">0</span>)</div>
+          <div class="tab active" id="subTabAll">All Items (<span id="countAll">0</span>)</div>
+          <div class="tab" id="subTabAlert">⚠️ Low / Expiry (<span id="countAlert">0</span>)</div>
         </div>
         <div class="card">
-          <input type="text" id="shopSearch" placeholder="🔍 Search name, brand, barcode, rack/box..." oninput="renderInventory()" />
+          <input type="text" id="shopSearch" placeholder="🔍 Search name, brand, barcode, rack/box..." />
           <div class="grid-2">
-            <button class="btn btn-amber" onclick="openItemModal()">+ Add Cosmetic Item</button>
-            <button class="btn btn-cream" onclick="openLooseModal()">🛍️ + Loose Item</button>
+            <button type="button" class="btn btn-amber" id="openAddItemBtn">+ Add Cosmetic Item</button>
+            <button type="button" class="btn btn-cream" id="openLooseShopBtn">🛍️ + Loose Item</button>
           </div>
         </div>
         <div id="inventoryList"></div>
       </div>
 
-      <!-- 2. MAKE BILL -->
       <div id="view-bill" class="hidden">
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <strong style="font-size:16px;">🧾 Make Customer Bill</strong>
-            <button class="btn btn-cream btn-sm" onclick="openLooseModal(true)">+ Loose Item</button>
+            <button type="button" class="btn btn-cream btn-sm" id="openLooseBillBtn">+ Loose Item</button>
           </div>
-          <input type="text" id="billSearch" placeholder="🔍 Type item name or barcode to add..." oninput="renderBillSearch()" />
+          <input type="text" id="billSearch" placeholder="🔍 Type item name or barcode to add..." />
           <div id="billSearchResults"></div>
         </div>
 
@@ -207,22 +198,20 @@
             <span style="font-size:22px; font-weight:800;">₹<span id="billTotal">0</span></span>
           </div>
           <div class="grid-3">
-            <button class="btn" onclick="completeBill('Online')">Online / QR</button>
-            <button class="btn btn-amber" onclick="completeBill('Cash')">Cash</button>
-            <button class="btn btn-cream" onclick="completeBill('Udhaar')">Udhaar</button>
+            <button type="button" class="btn" id="payOnlineBtn">Online / QR</button>
+            <button type="button" class="btn btn-amber" id="payCashBtn">Cash</button>
+            <button type="button" class="btn btn-cream" id="payUdhaarBtn">Udhaar</button>
           </div>
         </div>
       </div>
 
-      <!-- 3. MY SALES, UDHAAR & TOP 50 -->
       <div id="view-sales" class="hidden">
         <div class="tabs">
-          <div class="tab active" id="salesTabMain" onclick="setSalesSub('main')">Sales & Profit</div>
-          <div class="tab" id="salesTabUdhaar" onclick="setSalesSub('udhaar')">Udhaar Khata</div>
-          <div class="tab" id="salesTabTop" onclick="setSalesSub('top')">🏅 Top 50</div>
+          <div class="tab active" id="salesTabMain">Sales & Profit</div>
+          <div class="tab" id="salesTabUdhaar">Udhaar Khata</div>
+          <div class="tab" id="salesTabTop">🏅 Top 50</div>
         </div>
 
-        <!-- Sales Sub-view -->
         <div id="sales-sub-main">
           <div class="card" style="background:var(--cream);">
             <div class="grid-2">
@@ -240,7 +229,6 @@
           <div id="billsHistoryList"></div>
         </div>
 
-        <!-- Udhaar Sub-view -->
         <div id="sales-sub-udhaar" class="hidden">
           <div class="card">
             <div style="font-weight:700;">Total Pending Udhaar: ₹<span id="totalUdhaarAmt" style="color:var(--danger);">0</span></div>
@@ -248,7 +236,6 @@
           <div id="udhaarList"></div>
         </div>
 
-        <!-- Top 50 Sub-view -->
         <div id="sales-sub-top" class="hidden">
           <div class="card" style="background:var(--cream); text-align:center; font-weight:700;">
             🏅 Top 50 Best Selling Cosmetics
@@ -257,7 +244,6 @@
         </div>
       </div>
 
-      <!-- 4. ONLINE ORDERS & SETTINGS / GITHUB BACKUP -->
       <div id="view-settings" class="hidden">
         <div class="card">
           <h3 style="margin-top:0;">🏪 Shop & Print Settings</h3>
@@ -269,68 +255,59 @@
           <input type="text" id="setUpi" placeholder="yourname@upi" />
           <label>Receipt Footer Message</label>
           <input type="text" id="setFooter" placeholder="Thank you! Visit Again." />
-          <button class="btn" onclick="saveShopSettings()">Save Settings</button>
+          <button type="button" class="btn" id="saveSettingsBtn">Save Settings</button>
         </div>
 
         <div class="card" style="background:var(--cream);">
           <h3 style="margin-top:0;">🌐 Customer Online Rate-List Link</h3>
-          <p style="font-size:12px; color:var(--muted); margin-top:0;">
-            Customers is link par aapke saare items ka photo aur Selling Price dekh sakte hain (Buy price aur profit hidden rahega):
-          </p>
           <input type="text" id="onlineStoreUrlBox" readonly />
           <div class="grid-2">
-            <button class="btn btn-sm" onclick="copyStoreLink()">📋 Copy Link</button>
-            <button class="btn btn-amber btn-sm" onclick="shareStoreWhatsApp()">📲 Share on WhatsApp</button>
+            <button type="button" class="btn btn-sm" id="copyStoreLinkBtn">📋 Copy Link</button>
+            <button type="button" class="btn btn-amber btn-sm" id="shareStoreWaBtn">📲 Share on WhatsApp</button>
           </div>
         </div>
 
         <div class="card">
           <h3 style="margin-top:0;">☁️ Offline File & GitHub Cloud Backup</h3>
-          <p style="font-size:12px; color:var(--muted); margin-top:0;">
-            1) Phone/Google Drive backup ke liye JSON export karein.<br/>
-            2) Online Web Link par naye rates live karne ke liye GitHub Sync karein:
-          </p>
           <div class="grid-2" style="margin-bottom:10px;">
-            <button class="btn btn-cream btn-sm" onclick="exportBackupFile()">⬇️ Export Backup (.json)</button>
+            <button type="button" class="btn btn-cream btn-sm" id="exportBackupBtn">⬇️ Export Backup (.json)</button>
             <label class="btn btn-cream btn-sm" style="text-align:center; margin:0; cursor:pointer;">
-              ⬆️ Restore File <input type="file" accept=".json" style="display:none;" onchange="importBackupFile(event)" />
+              ⬆️ Restore File <input type="file" accept=".json" id="importBackupInput" style="display:none;" />
             </label>
           </div>
           <hr style="border:none; border-top:1px solid var(--border); margin:10px 0;" />
           <label>GitHub Username</label>
-          <input type="text" id="ghUser" placeholder="e.g. mohdhaseeb" />
+          <input type="text" id="ghUser" placeholder="e.g. hk1893513-web" />
           <label>GitHub Repository Name</label>
-          <input type="text" id="ghRepo" placeholder="e.g. cosmetic-shop" />
+          <input type="text" id="ghRepo" placeholder="e.g. STATIONERY-SHOP" />
           <label>GitHub Personal Access Token (repo scope)</label>
           <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx" />
-          <button class="btn" onclick="syncToGitHub()">🔄 Sync Data & Update Live Web Link</button>
+          <button type="button" class="btn" id="syncGitHubBtn">🔄 Sync Data & Update Live Web Link</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- BOTTOM NAVIGATION -->
   <div class="bottom-nav" id="bottomNav">
-    <div class="nav-item active" id="nav-shop" onclick="openTab('shop')">
+    <button type="button" class="nav-item active" id="nav-shop" data-tab="shop">
       <span style="font-size:20px;">🏪</span>
       <span data-i18n="navShop">My Shop</span>
-    </div>
-    <div class="nav-item nav-center" id="nav-bill" onclick="openTab('bill')">
+    </button>
+    <button type="button" class="nav-item nav-center" id="nav-bill" data-tab="bill">
       <span style="font-size:20px;">🧾</span>
       <span data-i18n="navBill">Make Bill</span>
-    </div>
-    <div class="nav-item" id="nav-sales" onclick="openTab('sales')">
+    </button>
+    <button type="button" class="nav-item" id="nav-sales" data-tab="sales">
       <span style="font-size:20px;">💰</span>
       <span data-i18n="navSales">My Sales</span>
-    </div>
+    </button>
   </div>
 
-  <!-- ADD / EDIT COSMETIC ITEM MODAL -->
   <div class="modal" id="itemModal">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <h3 style="margin:0;" id="itemModalTitle">Add Cosmetic Product</h3>
-        <button class="pill-btn" onclick="closeModal('itemModal')">✕</button>
+        <button type="button" class="pill-btn" id="closeItemModalBtn">✕</button>
       </div>
       <input type="hidden" id="editItemId" />
       <label>Product Name & Shade *</label>
@@ -379,24 +356,23 @@
           <input type="number" id="itmLowAlert" value="3" />
         </div>
       </div>
-      <label>Product Photo (Auto-compressed for offline speed)</label>
-      <input type="file" accept="image/*" onchange="handleImageUpload(event, 'itmPhotoData')" />
+      <label>Product Photo</label>
+      <input type="file" accept="image/*" id="itmPhotoFile" />
       <input type="hidden" id="itmPhotoData" />
-      <label>Supplier Bill Photo / Link (Optional)</label>
-      <input type="file" accept="image/*,.pdf" onchange="handleImageUpload(event, 'itmBillDoc')" />
+      <label>Supplier Bill Photo / Link</label>
+      <input type="file" accept="image/*,.pdf" id="itmBillFile" />
       <input type="hidden" id="itmBillDoc" />
-      <button class="btn" onclick="saveCosmeticItem()">💾 Save Product</button>
+      <button type="button" class="btn" id="saveItemBtn">💾 Save Product</button>
     </div>
   </div>
 
-  <!-- LOOSE ITEM MODAL -->
   <div class="modal" id="looseModal">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <h3 style="margin:0;">🛍️ Add Loose Cosmetic Item</h3>
-        <button class="pill-btn" onclick="closeModal('looseModal')">✕</button>
+        <button type="button" class="pill-btn" id="closeLooseModalBtn">✕</button>
       </div>
-      <label>Loose Item Name (Bindi, Hairpin, Pouch, etc.)</label>
+      <label>Loose Item Name</label>
       <input type="text" id="looseName" placeholder="e.g. Bridal Bindi Packet" />
       <div class="grid-3">
         <div>
@@ -412,28 +388,62 @@
           <input type="number" id="looseQty" value="1" />
         </div>
       </div>
-      <button class="btn btn-amber" onclick="addLooseToBill()">+ Add Directly to Bill</button>
+      <button type="button" class="btn btn-amber" id="addLooseBtn">+ Add Directly to Bill</button>
     </div>
   </div>
 
-  <!-- BILL RECEIPT & PRINT PREVIEW MODAL -->
   <div class="modal" id="receiptModal">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h3 style="margin:0;">🧾 Bill Receipt</h3>
-        <button class="pill-btn" onclick="closeModal('receiptModal')">✕</button>
+        <button type="button" class="pill-btn" id="closeReceiptModalBtn">✕</button>
       </div>
       <div id="printArea" style="border:1px dashed #999; padding:12px; border-radius:8px; background:#fff;"></div>
       <div class="grid-2" style="margin-top:12px;">
-        <button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button>
-        <button class="btn btn-amber" onclick="shareLastBillWhatsApp()">📲 Send on WhatsApp</button>
+        <button type="button" class="btn" id="printBillBtn">🖨️ Print / Save PDF</button>
+        <button type="button" class="btn btn-amber" id="shareBillWaBtn">📲 Send on WhatsApp</button>
       </div>
     </div>
   </div>
 
   <script>
-    // --- STATE & STORAGE ---
     const DB_KEY = 'cosmetic_shop_db_v1';
     let db = JSON.parse(localStorage.getItem(DB_KEY)) || {
       settings: {
-        shopName: 'My
+        shopName: 'My Cosmetic Shop',
+        whatsapp: '', upi: '', footer: 'Thank you for shopping with us!',
+        ghUser: '', ghRepo: '', ghToken: '', lang: 'en'
+      },
+      items: [], bills: [], udhaar: {}
+    };
+
+    let shopFilter = 'all';
+    let billCart = [];
+    let custCart = {};
+    let lastViewedBill = null;
+
+    function saveDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      updateHeader();
+    }
+
+    function openTab(tab) {
+      ['shop', 'bill', 'sales', 'settings'].forEach(t => {
+        const el = document.getElementById('view-' + t);
+        if (el) el.classList.add('hidden');
+        const nav = document.getElementById('nav-' + t);
+        if (nav) nav.classList.remove('active');
+      });
+      const target = tab === 'orders' ? 'settings' : tab;
+      const targetEl = document.getElementById('view-' + target);
+      if (targetEl) targetEl.classList.remove('hidden');
+      const activeNav = document.getElementById('nav-' + target);
+      if (activeNav) activeNav.classList.add('active');
+      if (target === 'shop') renderInventory();
+      if (target === 'bill') renderBillSearch();
+      if (target === 'sales') renderSalesDashboard();
+    }
+
+    function attachTap(el, fn) {
+      if (!el) return;
+      let touchMoved = fals
