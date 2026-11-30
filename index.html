@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>My Cosmetic Shop Manager</title>
+  <style>
+    :root {
+      --bg: #f6f3ea;
+      --card: #ffffff;
+      --cream: #ede7d5;
+      --cream-dark: #dfd5bc;
+      --green: #6b9e4b;
+      --green-dark: #4f7b34;
+      --amber: #c98a2c;
+      --text: #2c2a24;
+      --muted: #767060;
+      --danger: #c93b3b;
+      --border: #e2dac4;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 86px; }
+    
+    /* Header */
+    .topbar {
+      background: var(--card); padding: 12px 14px; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .shop-badge { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; cursor: pointer; }
+    .avatar { width: 36px; height: 36px; border-radius: 10px; background: var(--cream); display: grid; place-items: center; font-size: 18px; }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .pill-btn {
+      background: var(--cream); border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text);
+    }
+
+    /* Container & Cards */
+    .container { padding: 12px; max-width: 600px; margin: auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .tabs { display: flex; background: var(--cream); border-radius: 12px; padding: 4px; margin-bottom: 12px; gap: 4px; }
+    .tab {
+      flex: 1; text-align: center; padding: 8px 6px; border-radius: 9px; font-size: 13px;
+      font-weight: 600; cursor: pointer; color: var(--muted);
+    }
+    .tab.active { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    /* Inputs & Buttons */
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 14px; background: #fff; margin-top: 4px; margin-bottom: 10px;
+    }
+    label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 15px;
+      font-weight: 700; cursor: pointer; color: #fff; background: var(--green);
+    }
+    .btn-amber { background: var(--amber); }
+    .btn-cream { background: var(--cream); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; width: auto; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+
+    /* Item List */
+    .item-row {
+      display: flex; gap: 10px; align-items: center; padding: 10px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px;
+    }
+    .item-img {
+      width: 54px; height: 54px; border-radius: 10px; object-fit: cover;
+      background: var(--cream); flex-shrink: 0; display: grid; place-items: center; font-size: 22px;
+    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-title { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      display: inline-block; padding: 2px 6px; border-radius: 6px; font-size: 10px;
+      font-weight: 700; background: var(--cream); margin-right: 4px; margin-top: 3px;
+    }
+    .badge-red { background: #fde8e8; color: var(--danger); }
+    .badge-green { background: #e8f5e1; color: var(--green-dark); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 6px 0 10px; z-index: 30;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; font-size: 11px;
+      font-weight: 600; color: var(--muted); cursor: pointer; gap: 3px;
+    }
+    .nav-item.active { color: var(--green-dark); }
+    .nav-center {
+      background: var(--green); color: #fff !important; padding: 10px 16px;
+      border-radius: 16px; margin-top: -18px; box-shadow: 0 4px 10px rgba(107,158,75,0.35);
+    }
+
+    /* Modal */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      z-index: 50; overflow-y: auto; padding: 16px;
+    }
+    .modal-box {
+      background: var(--card); border-radius: 16px; padding: 16px; max-width: 500px; margin: 20px auto;
+    }
+    .hidden { display: none !important; }
+
+    /* Print Thermal Receipt Styling */
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: fixed; left: 0; top: 0; width: 100%; max-width: 80mm;
+        padding: 8px; font-family: monospace; font-size: 12px; color: #000; background: #fff;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <div class="topbar">
+    <div class="shop-badge" onclick="openTab('settings')">
+      <div class="avatar">💄</div>
+      <div>
+        <div id="hdrShopName">My Cosmetic Shop</div>
+        <div style="font-size:11px; color:var(--muted);" id="hdrModeLabel">Offline + Cloud Ready</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn" onclick="toggleLang()" id="langBtn">हिंदी</button>
+      <button class="pill-btn" onclick="openTab('orders')" id="hdrOrdersBtn">Orders: 0</button>
+      <button class="pill-btn" onclick="openTab('settings')">⚙️</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- CUSTOMER PUBLIC STORE VIEW (When ?store=1 is in URL) -->
+    <div id="customerStoreView" class="hidden">
+      <div class="card" style="background:var(--cream); text-align:center;">
+        <h2 style="margin:0 0 4px;" id="custShopTitle">My Cosmetic Shop</h2>
+        <div style="font-size:12px; color:var(--muted);" id="custShopSub">Online Rate List & WhatsApp Order</div>
+      </div>
+      <input type="text" id="custSearch" placeholder="🔍 Search lipstick, cream, serum..." oninput="renderCustomerStore()" />
+      <div id="custCatalogList"></div>
+      <div class="card" style="position:sticky; bottom:10px; background:#fff; border:2px solid var(--green);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:12px; color:var(--muted);">Selected Items: <b id="custCartCount">0</b></div>
+            <div style="font-size:18px; font-weight:800;">Total: ₹<span id="custCartTotal">0</span></div>
+          </div>
+          <button class="btn btn-sm" style="font-size:14px; padding:10px 14px;" onclick="sendCustomerWhatsAppOrder()">📲 Order on WhatsApp</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN APP VIEWS -->
+    <div id="adminAppView">
+      <!-- 1. MY SHOP (INVENTORY) -->
+      <div id="view-shop">
+        <div class="tabs">
+          <div class="tab active" id="subTabAll" onclick="setShopFilter('all')">All Items (<span id="countAll">0</span>)</div>
+          <div class="tab" id="subTabAlert" onclick="setShopFilter('alert')">⚠️ Low / Expiry (<span id="countAlert">0</span>)</div>
+        </div>
+        <div class="card">
+          <input type="text" id="shopSearch" placeholder="🔍 Search name, brand, barcode, rack/box..." oninput="renderInventory()" />
+          <div class="grid-2">
+            <button class="btn btn-amber" onclick="openItemModal()">+ Add Cosmetic Item</button>
+            <button class="btn btn-cream" onclick="openLooseModal()">🛍️ + Loose Item</button>
+          </div>
+        </div>
+        <div id="inventoryList"></div>
+      </div>
+
+      <!-- 2. MAKE BILL -->
+      <div id="view-bill" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:16px;">🧾 Make Customer Bill</strong>
+            <button class="btn btn-cream btn-sm" onclick="openLooseModal(true)">+ Loose Item</button>
+          </div>
+          <input type="text" id="billSearch" placeholder="🔍 Type item name or barcode to add..." oninput="renderBillSearch()" />
+          <div id="billSearchResults"></div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700; margin-bottom:6px;">Current Bill Items</div>
+          <div id="billCartList"><div style="color:var(--muted); font-size:13px;">No items in bill yet.</div></div>
+          <hr style="border:none; border-top:1px dashed var(--border); margin:10px 0;" />
+          <div class="grid-2">
+            <div>
+              <label>Customer Name (Optional)</label>
+              <input type="text" id="billCustName" placeholder="e.g. Neha / Walk-in" />
+            </div>
+            <div>
+              <label>Mobile (For Udhaar/WhatsApp)</label>
+              <input type="tel" id="billCustPhone" placeholder="10-digit number" />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0;">
+            <span style="font-size:14px; color:var(--muted);">Total Bill Amount:</span>
+            <span style="font-size:22px; font-weight:800;">₹<span id="billTotal">0</span></span>
+          </div>
+          <div class="grid-3">
+            <button class="btn" onclick="completeBill('Online')">Online / QR</button>
+            <button class="btn btn-amber" onclick="completeBill('Cash')">Cash</button>
+            <button class="btn btn-cream" onclick="completeBill('Udhaar')">Udhaar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. MY SALES, UDHAAR & TOP 50 -->
+      <div id="view-sales" class="hidden">
+        <div class="tabs">
+          <div class="tab active" id="salesTabMain" onclick="setSalesSub('main')">Sales & Profit</div>
+          <div class="tab" id="salesTabUdhaar" onclick="setSalesSub('udhaar')">Udhaar Khata</div>
+          <div class="tab" id="salesTabTop" onclick="setSalesSub('top')">🏅 Top 50</div>
+        </div>
+
+        <!-- Sales Sub-view -->
+        <div id="sales-sub-main">
+          <div class="card" style="background:var(--cream);">
+            <div class="grid-2">
+              <div>
+                <div style="font-size:12px; color:var(--muted);">Today's Sale</div>
+                <div style="font-size:22px; font-weight:800;">₹<span id="todaySaleAmt">0</span></div>
+              </div>
+              <div>
+                <div style="font-size:12px; color:var(--muted);">Today's Net Profit</div>
+                <div style="font-size:22px; font-weight:800; color:var(--green-dark);">₹<span id="todayProfitAmt">0</span></div>
+              </div>
+            </div>
+          </div>
+          <div style="font-weight:700; margin:8px 0;">Bills History (Click 🖨️ to Print)</div>
+          <div id="billsHistoryList"></div>
+        </div>
+
+        <!-- Udhaar Sub-view -->
+        <div id="sales-sub-udhaar" class="hidden">
+          <div class="card">
+            <div style="font-weight:700;">Total Pending Udhaar: ₹<span id="totalUdhaarAmt" style="color:var(--danger);">0</span></div>
+          </div>
+          <div id="udhaarList"></div>
+        </div>
+
+        <!-- Top 50 Sub-view -->
+        <div id="sales-sub-top" class="hidden">
+          <div class="card" style="background:var(--cream); text-align:center; font-weight:700;">
+            🏅 Top 50 Best Selling Cosmetics
+          </div>
+          <div id="top50List"></div>
+        </div>
+      </div>
+
+      <!-- 4. ONLINE ORDERS & SETTINGS / GITHUB BACKUP -->
+      <div id="view-settings" class="hidden">
+        <div class="card">
+          <h3 style="margin-top:0;">🏪 Shop & Print Settings</h3>
+          <label>Shop Name</label>
+          <input type="text" id="setShopName" placeholder="My Cosmetic Shop" />
+          <label>Your WhatsApp Number (with 91, e.g. 919876543210)</label>
+          <input type="tel" id="setWhatsapp" placeholder="919876543210" />
+          <label>Your UPI ID (for QR on Print & Bill)</label>
+          <input type="text" id="setUpi" placeholder="yourname@upi" />
+          <label>Receipt Footer Message</label>
+          <input type="text" id="setFooter" placeholder="Thank you! Visit Again." />
+          <button class="btn" onclick="saveShopSettings()">Save Settings</button>
+        </div>
+
+        <div class="card" style="background:var(--cream);">
+          <h3 style="margin-top:0;">🌐 Customer Online Rate-List Link</h3>
+          <p style="font-size:12px; color:var(--muted); margin-top:0;">
+            Customers is link par aapke saare items ka photo aur Selling Price dekh sakte hain (Buy price aur profit hidden rahega):
+          </p>
+          <input type="text" id="onlineStoreUrlBox" readonly />
+          <div class="grid-2">
+            <button class="btn btn-sm" onclick="copyStoreLink()">📋 Copy Link</button>
+            <button class="btn btn-amber btn-sm" onclick="shareStoreWhatsApp()">📲 Share on WhatsApp</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">☁️ Offline File & GitHub Cloud Backup</h3>
+          <p style="font-size:12px; color:var(--muted); margin-top:0;">
+            1) Phone/Google Drive backup ke liye JSON export karein.<br/>
+            2) Online Web Link par naye rates live karne ke liye GitHub Sync karein:
+          </p>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <button class="btn btn-cream btn-sm" onclick="exportBackupFile()">⬇️ Export Backup (.json)</button>
+            <label class="btn btn-cream btn-sm" style="text-align:center; margin:0; cursor:pointer;">
+              ⬆️ Restore File <input type="file" accept=".json" style="display:none;" onchange="importBackupFile(event)" />
+            </label>
+          </div>
+          <hr style="border:none; border-top:1px solid var(--border); margin:10px 0;" />
+          <label>GitHub Username</label>
+          <input type="text" id="ghUser" placeholder="e.g. mohdhaseeb" />
+          <label>GitHub Repository Name</label>
+          <input type="text" id="ghRepo" placeholder="e.g. cosmetic-shop" />
+          <label>GitHub Personal Access Token (repo scope)</label>
+          <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx" />
+          <button class="btn" onclick="syncToGitHub()">🔄 Sync Data & Update Live Web Link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <div class="bottom-nav" id="bottomNav">
+    <div class="nav-item active" id="nav-shop" onclick="openTab('shop')">
+      <span style="font-size:20px;">🏪</span>
+      <span data-i18n="navShop">My Shop</span>
+    </div>
+    <div class="nav-item nav-center" id="nav-bill" onclick="openTab('bill')">
+      <span style="font-size:20px;">🧾</span>
+      <span data-i18n="navBill">Make Bill</span>
+    </div>
+    <div class="nav-item" id="nav-sales" onclick="openTab('sales')">
+      <span style="font-size:20px;">💰</span>
+      <span data-i18n="navSales">My Sales</span>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT COSMETIC ITEM MODAL -->
+  <div class="modal" id="itemModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;" id="itemModalTitle">Add Cosmetic Product</h3>
+        <button class="pill-btn" onclick="closeModal('itemModal')">✕</button>
+      </div>
+      <input type="hidden" id="editItemId" />
+      <label>Product Name & Shade *</label>
+      <input type="text" id="itmName" placeholder="e.g. Lakme Matte Lipstick - Red 04" />
+      <div class="grid-2">
+        <div>
+          <label>Brand</label>
+          <input type="text" id="itmBrand" placeholder="Lakme / Lotus / Mamaearth" />
+        </div>
+        <div>
+          <label>Barcode (Optional)</label>
+          <input type="text" id="itmBarcode" placeholder="Scan or type code" />
+        </div>
+      </div>
+      <div class="grid-3">
+        <div>
+          <label>Buy Price (₹) *</label>
+          <input type="number" id="itmBuy" placeholder="180" />
+        </div>
+        <div>
+          <label>Selling Price (₹) *</label>
+          <input type="number" id="itmSell" placeholder="250" />
+        </div>
+        <div>
+          <label>Stock Qty *</label>
+          <input type="number" id="itmStock" placeholder="10" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Location (Rack / Shelf / Box)</label>
+          <input type="text" id="itmLocation" placeholder="Rack 2 - Shelf B - Box 4" />
+        </div>
+        <div>
+          <label>Expiry Date</label>
+          <input type="date" id="itmExpiry" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Supplier Name & Phone</label>
+          <input type="text" id="itmSupplier" placeholder="Gupta Agencies - 98xxxx" />
+        </div>
+        <div>
+          <label>Low Stock Alert At</label>
+          <input type="number" id="itmLowAlert" value="3" />
+        </div>
+      </div>
+      <label>Product Photo (Auto-compressed for offline speed)</label>
+      <input type="file" accept="image/*" onchange="handleImageUpload(event, 'itmPhotoData')" />
+      <input type="hidden" id="itmPhotoData" />
+      <label>Supplier Bill Photo / Link (Optional)</label>
+      <input type="file" accept="image/*,.pdf" onchange="handleImageUpload(event, 'itmBillDoc')" />
+      <input type="hidden" id="itmBillDoc" />
+      <button class="btn" onclick="saveCosmeticItem()">💾 Save Product</button>
+    </div>
+  </div>
+
+  <!-- LOOSE ITEM MODAL -->
+  <div class="modal" id="looseModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">🛍️ Add Loose Cosmetic Item</h3>
+        <button class="pill-btn" onclick="closeModal('looseModal')">✕</button>
+      </div>
+      <label>Loose Item Name (Bindi, Hairpin, Pouch, etc.)</label>
+      <input type="text" id="looseName" placeholder="e.g. Bridal Bindi Packet" />
+      <div class="grid-3">
+        <div>
+          <label>Buy Rate (₹)</label>
+          <input type="number" id="looseBuy" value="0" />
+        </div>
+        <div>
+          <label>Sell Rate (₹)</label>
+          <input type="number" id="looseSell" placeholder="20" />
+        </div>
+        <div>
+          <label>Qty</label>
+          <input type="number" id="looseQty" value="1" />
+        </div>
+      </div>
+      <button class="btn btn-amber" onclick="addLooseToBill()">+ Add Directly to Bill</button>
+    </div>
+  </div>
+
+  <!-- BILL RECEIPT & PRINT PREVIEW MODAL -->
+  <div class="modal" id="receiptModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">🧾 Bill Receipt</h3>
+        <button class="pill-btn" onclick="closeModal('receiptModal')">✕</button>
+      </div>
+      <div id="printArea" style="border:1px dashed #999; padding:12px; border-radius:8px; background:#fff;"></div>
+      <div class="grid-2" style="margin-top:12px;">
+        <button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+        <button class="btn btn-amber" onclick="shareLastBillWhatsApp()">📲 Send on WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- STATE & STORAGE ---
+    const DB_KEY = 'cosmetic_shop_db_v1';
+    let db = JSON.parse(localStorage.getItem(DB_KEY)) || {
+      settings: {
+        shopName: 'My
